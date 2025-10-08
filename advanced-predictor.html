@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Predictor - FutbolOracle ⚽🔮</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #4F46E5 0%, #1E40AF 100%);
+        }
+        .textarea-style {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .glow {
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.5);
+        }
+        .data-card {
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .data-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg text-white">
+    <div id="vanta-bg" class="fixed inset-0 z-0"></div>
+    <div class="relative z-10 container mx-auto px-4 py-12">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <div class="flex justify-center mb-4">
+                <div class="bg-white bg-opacity-20 p-4 rounded-full glow">
+                    <i data-feather="cpu" class="w-12 h-12"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-3">Advanced Predictor <span class="text-yellow-300">⚽🔮</span></h1>
+            <p class="text-xl text-gray-200 max-w-2xl mx-auto">
+                Professional football prediction system with Manchester City format support
+            </p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-6xl mx-auto">
+            <!-- Data Entry Section -->
+            <section class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 mb-12 border border-white border-opacity-20">
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <i data-feather="upload" class="mr-2"></i> Enter Match Data in Manchester City Format
+                </h2>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <!-- Home Team Input -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2">🏠 Home Team Name</label>
+                        <input type="text" class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" placeholder="Example: Manchester City">
+                        
+                        <label class="block text-sm font-medium mb-2 mt-4">📋 Home Team Last 5-10 Matches</label>
+                        <textarea 
+                            class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" 
+                            rows="10"
+                            placeholder="Örnek (Direkt yapıştırabilirsiniz): 
+27.09.2025 FRI - Manchester City 1-1 Burnley G
+21.09.2025 INP - Arsenal 1-1 Manchester City B
+18.09.2025 SMP - Manchester City 2-0 Napoli G
+14.09.2025 INP - Manchester City 3-0 Manchester United G
+31.08.2025 INP - Brighton & Hove Albion 2-1 Manchester City M"></textarea>
+</div>
+                    
+                    <!-- Away Team Input -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2">🛫 Away Team Name</label>
+                        <input type="text" class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" placeholder="Example: Monaco">
+                        
+                        <label class="block text-sm font-medium mb-2 mt-4">📋 Away Team Last 5-10 Matches</label>
+                        <textarea 
+                            class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" 
+                            rows="10"
+                            placeholder="Örnek (Direkt yapıştırabilirsiniz): 
+27.09.2025 FRI - Lorient 1-0 Monaco M
+21.09.2025 FRI - Monaco 5-2 Metz G
+18.09.2025 SMP - Club Brugge 3-0 Monaco M
+13.09.2025 FRI - Auxerre 0-2 Monaco G
+31.08.2025 FRI - Monaco 3-0 Strasbourg G"></textarea>
+</div>
+                </div>
+                
+                <!-- Head-to-Head Input -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">🤝 Head-to-Head History (Last 5 meetings)</label>
+                        <textarea 
+                        class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" 
+                        rows="5"
+                        placeholder="Örnek (Direkt yapıştırabilirsiniz): 
+15.05.2025 FRI - Manchester City 2-1 Monaco G
+10.03.2025 SMP - Monaco 1-1 Manchester City B
+05.12.2024 INP - Manchester City 3-0 Monaco G
+20.09.2024 SMP - Monaco 0-2 Manchester City M
+15.04.2024 FRI - Manchester City 1-0 Monaco G"></textarea>
+</div>
+
+                <!-- Submit Button -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">⚽ Home Team Form (Last 5: W-D-L-GF-GA)</label>
+                        <input type="text" class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" placeholder="Example: 3-1-1-8-3">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">⚽ Away Team Form (Last 5: W-D-L-GF-GA)</label>
+                        <input type="text" class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" placeholder="Example: 2-2-1-7-5">
+                    </div>
+</div>
+
+                <div class="flex justify-center">
+                    <button class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full flex items-center glow transform transition hover:scale-105">
+                        <i data-feather="zap" class="mr-2"></i> Generate Professional Predictions
+                    </button>
+                </div>
+</section>
+            
+            <!-- Results Section -->
+            <section id="results-section" class="hidden">
+                <!-- Prediction Cards -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Match Outcome -->
+                    <div class="data-card rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="award" class="mr-2 text-purple-300"></i> Match Outcome
+                        </h3>
+                        <div class="space-y-2" id="match-outcome">
+                            <!-- Dynamic content will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <!-- First Half Prediction -->
+                    <div class="data-card rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="clock" class="mr-2 text-purple-300"></i> First Half
+                        </h3>
+                        <div class="space-y-2" id="first-half">
+                            <!-- Dynamic content will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Over/Under -->
+                    <div class="data-card rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="trending-up" class="mr-2 text-purple-300"></i> Over/Under
+                        </h3>
+                        <div class="space-y-2" id="over-under">
+                            <!-- Dynamic content will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Correct Score -->
+                    <div class="data-card rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="target" class="mr-2 text-purple-300"></i> Correct Score
+                        </h3>
+                        <div class="space-y-2" id="correct-score">
+                            <!-- Dynamic content will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Both Teams to Score -->
+                    <div class="data-card rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="users" class="mr-2 text-purple-300"></i> Both Teams Score
+                        </h3>
+                        <div class="space-y-2" id="both-teams">
+                            <!-- Dynamic content will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Betting Odds -->
+                    <div class="data-card rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="dollar-sign" class="mr-2 text-purple-300"></i> Betting Odds
+                        </h3>
+                        <div class="space-y-2" id="betting-odds">
+                            <!-- Dynamic content will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI Analysis -->
+                <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 mb-8 border border-white border-opacity-20">
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <i data-feather="file-text" class="mr-2 text-purple-300"></i> AI Detailed Analysis
+                    </h3>
+                    <div class="prose prose-invert max-w-none" id="ai-analysis">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="mt-16 text-center text-gray-300 text-sm">
+            <div class="mb-4">
+                <a href="/index.html" class="inline-block bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Home
+                </a>
+                <a href="/standings.html" class="inline-block bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Standings
+                </a>
+                <a href="/analytics.html" class="inline-block bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Analytics
+                </a>
+                <a href="/data_management.html" class="inline-block bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-6 py-2 rounded-full mx-2 transition">
+                    <i data-feather="database" class="mr-1"></i> Data
+                </a>
+</div>
+            <p>© 2023 FutbolOracle ⚽🔮 - AI Football Prediction System</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize Vanta.js background
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x5d4eff,
+            backgroundColor: 0x1e1b4b
+        });
+
+        // Initialize Feather Icons
+        feather.replace();
+        
+        // Form submission handler
+        document.querySelector('button').addEventListener('click', function() {
+            document.getElementById('results-section').classList.remove('hidden');
+            
+            // Mock data (replace with actual API call)
+            const homeTeam = document.querySelector('input').value || "Home Team";
+            const awayTeam = document.querySelectorAll('input')[1].value || "Away Team";
+            
+            // Update dynamic content
+            document.getElementById('match-outcome').innerHTML = `
+                <div class="flex justify-between">
+                    <span>${homeTeam} Win</span>
+                    <span class="font-bold text-green-300">45%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Draw</span>
+                    <span class="font-bold text-yellow-300">30%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>${awayTeam} Win</span>
+                    <span class="font-bold text-red-300">25%</span>
+                </div>
+            `;
+            
+            document.getElementById('first-half').innerHTML = `
+                <div class="flex justify-between">
+                    <span>${homeTeam} Lead HT</span>
+                    <span class="font-bold">40%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Draw HT</span>
+                    <span class="font-bold">45%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>${awayTeam} Lead HT</span>
+                    <span class="font-bold">15%</span>
+                </div>
+            `;
+            
+            document.getElementById('over-under').innerHTML = `
+                <div class="flex justify-between">
+                    <span>Over 0.5</span>
+                    <span class="font-bold">95%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Over 1.5</span>
+                    <span class="font-bold">80%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Over 2.5</span>
+                    <span class="font-bold">60%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Over 3.5</span>
+                    <span class="font-bold">40%</span>
+                </div>
+            `;
+            
+            document.getElementById('correct-score').innerHTML = `
+                <div class="flex justify-between">
+                    <span>1-0</span>
+                    <span class="font-bold">18%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>2-1</span>
+                    <span class="font-bold">15%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>2-0</span>
+                    <span class="font-bold">12%</span>
+                </div>
+            `;
+            
+            document.getElementById('both-teams').innerHTML = `
+                <div class="flex justify-between">
+                    <span>Yes</span>
+                    <span class="font-bold text-green-300">65%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>No</span>
+                    <span class="font-bold text-red-300">35%</span>
+                </div>
+            `;
+            
+            document.getElementById('betting-odds').innerHTML = `
+                <div class="flex justify-between">
+                    <span>1 (${homeTeam})</span>
+                    <span class="font-bold">1.85</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>X (Draw)</span>
+                    <span class="font-bold">3.40</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>2 (${awayTeam})</span>
+                    <span class="font-bold">4.20</span>
+                </div>
+            `;
+            
+            document.getElementById('ai-analysis').innerHTML = `
+                <h3>🤖 AI ANALYSIS REPORT</h3>
+                <p><strong>${homeTeam}</strong> has shown consistent performance in recent matches with strong home record.</p>
+                <p><strong>${awayTeam}</strong> struggles on the road but has scoring capability.</p>
+                <p>Our AI recommends <strong>Home Win</strong> as safest bet with <strong>Over 1.5 Goals</strong> offering good value.</p>
+            `;
+            
+            window.scrollTo({
+                top: document.getElementById('results-section').offsetTop - 100,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>

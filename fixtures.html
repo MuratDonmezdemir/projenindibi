@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming Fixtures - FutbolOracle ⚽🔮</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #4F46E5 0%, #1E40AF 100%);
+        }
+        .fixture-card {
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .fixture-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg text-white">
+    <div id="vanta-bg" class="fixed inset-0 z-0"></div>
+    <div class="relative z-10 container mx-auto px-4 py-12">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <div class="flex justify-center mb-4">
+                <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                    <i data-feather="calendar" class="w-12 h-12"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-3">Upcoming Fixtures <span class="text-yellow-300">⚽🔮</span></h1>
+            <p class="text-xl text-gray-200 max-w-2xl mx-auto">
+                View upcoming football matches with our AI-powered predictions
+            </p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-4xl mx-auto">
+            <!-- League Selector -->
+            <section class="mb-8">
+                <div class="flex justify-center space-x-4">
+                    <button class="league-btn active bg-purple-600 text-white px-4 py-2 rounded-full">All Leagues</button>
+                    <button class="league-btn bg-white bg-opacity-10 hover:bg-opacity-20 px-4 py-2 rounded-full">Premier League</button>
+                    <button class="league-btn bg-white bg-opacity-10 hover:bg-opacity-20 px-4 py-2 rounded-full">La Liga</button>
+                    <button class="league-btn bg-white bg-opacity-10 hover:bg-opacity-20 px-4 py-2 rounded-full">Bundesliga</button>
+                </div>
+            </section>
+
+            <!-- Fixtures List -->
+            <section id="fixtures-container">
+                <!-- Sample fixture - this would be dynamically populated -->
+                <div class="fixture-card rounded-xl p-6 mb-4 border border-white border-opacity-20">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="text-sm text-gray-300">Premier League • Sat, 15 Apr 2023 • 15:00</div>
+                        <span class="bg-purple-900 bg-opacity-50 text-xs px-2 py-1 rounded-full">AI Predictions Available</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="text-center w-5/12">
+                            <div class="font-bold text-lg">Manchester City</div>
+                            <div class="text-sm text-gray-300">Home • 4-1-0 (Last 5)</div>
+                        </div>
+                        <div class="text-2xl font-bold w-2/12 text-center">vs</div>
+                        <div class="text-center w-5/12">
+                            <div class="font-bold text-lg">Liverpool</div>
+                            <div class="text-sm text-gray-300">Away • 3-1-1 (Last 5)</div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white border-opacity-20 flex justify-between items-center">
+                        <div>
+                            <div class="text-sm">AI Prediction:</div>
+                            <div class="font-bold">Home Win (58%) • Over 2.5 Goals (72%)</div>
+                        </div>
+                        <a href="/advanced-predictor.html" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-full text-sm">
+                            View Detailed Analysis
+                        </a>
+                    </div>
+                </div>
+
+                <!-- More fixtures would be listed here -->
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-16 text-center text-gray-300 text-sm">
+            <div class="mb-4">
+                <a href="/index.html" class="inline-block bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Home
+                </a>
+                <a href="/live-matches.html" class="inline-block bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Live Matches
+                </a>
+                <a href="/analytics.html" class="inline-block bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Analytics
+                </a>
+            </div>
+            <p>© 2023 FutbolOracle ⚽🔮 - AI Football Prediction System</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize Vanta.js background
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x5d4eff,
+            backgroundColor: 0x1e1b4b
+        });
+
+        // Initialize Feather Icons
+        feather.replace();
+
+        // League selector functionality
+        document.querySelectorAll('.league-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelector('.league-btn.active').classList.remove('active', 'bg-purple-600');
+                document.querySelector('.league-btn.active').classList.add('bg-white', 'bg-opacity-10');
+                this.classList.add('active', 'bg-purple-600');
+                this.classList.remove('bg-opacity-10');
+                // Here you would filter fixtures based on league selection
+            });
+        });
+
+        // In a real implementation, you would fetch fixtures from an API here
+        // For example, using the football-data.org API
+    </script>
+</body>
+</html>

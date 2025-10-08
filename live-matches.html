@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Matches - FutbolOracle ⚽🔮</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #4F46E5 0%, #1E40AF 100%);
+        }
+        .live-card {
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .live-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .live-badge {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg text-white">
+    <div id="vanta-bg" class="fixed inset-0 z-0"></div>
+    <div class="relative z-10 container mx-auto px-4 py-12">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <div class="flex justify-center mb-4">
+                <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                    <i data-feather="radio" class="w-12 h-12"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-3">Live Matches <span class="text-yellow-300">⚽🔴</span></h1>
+            <p class="text-xl text-gray-200 max-w-2xl mx-auto">
+                Real-time football match updates and live predictions
+            </p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-6xl mx-auto">
+            <!-- Live Matches Section -->
+            <section class="mb-12">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold flex items-center">
+                        <i data-feather="activity" class="mr-2"></i> Currently Live Matches
+                    </h2>
+                    <span class="flex items-center bg-red-600 px-3 py-1 rounded-full text-sm live-badge">
+                        <i data-feather="circle" class="w-3 h-3 mr-1"></i>
+                        LIVE
+                    </span>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6" id="live-matches-container">
+                    <!-- Match cards will be dynamically inserted here -->
+                </div>
+            </section>
+
+            <!-- Upcoming Matches Section -->
+            <section>
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <i data-feather="calendar" class="mr-2"></i> Upcoming Matches
+                </h2>
+
+                <div class="grid md:grid-cols-3 gap-6" id="upcoming-matches-container">
+                    <!-- Upcoming match cards will be dynamically inserted here -->
+                </div>
+            </section>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="mt-16 text-center text-gray-300 text-sm">
+            <div class="mb-4">
+                <a href="/index.html" class="inline-block bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Home
+                </a>
+                <a href="/advanced-predictor.html" class="inline-block bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Advanced Predictor
+                </a>
+                <a href="/analytics.html" class="inline-block bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Analytics
+                </a>
+            </div>
+            <p>© 2023 FutbolOracle ⚽🔮 - AI Football Prediction System</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize Vanta.js background
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x5d4eff,
+            backgroundColor: 0x1e1b4b
+        });
+
+        // Initialize Feather Icons
+        feather.replace();
+        
+        // Fetch live matches data (mock data for now)
+        function fetchLiveMatches() {
+            const liveContainer = document.getElementById('live-matches-container');
+            const upcomingContainer = document.getElementById('upcoming-matches-container');
+            
+            // Mock live matches data
+            const liveMatches = [
+                {
+                    id: 1,
+                    homeTeam: "Manchester City",
+                    awayTeam: "Liverpool",
+                    score: "2-1",
+                    minute: "67'",
+                    homeLogo: "https://static.photos/sport/120x120/1",
+                    awayLogo: "https://static.photos/sport/120x120/2",
+                    competition: "Premier League",
+                    prediction: "Home Win (60%)"
+                },
+                {
+                    id: 2, 
+                    homeTeam: "Barcelona",
+                    awayTeam: "Real Madrid",
+                    score: "1-1",
+                    minute: "42'",
+                    homeLogo: "https://static.photos/sport/120x120/3",
+                    awayLogo: "https://static.photos/sport/120x120/4",
+                    competition: "La Liga",
+                    prediction: "Draw (45%)"
+                }
+            ];
+            
+            // Mock upcoming matches
+            const upcomingMatches = [
+                {
+                    id: 3,
+                    homeTeam: "Bayern Munich",
+                    awayTeam: "Dortmund",
+                    date: "Tomorrow, 20:45",
+                    homeLogo: "https://static.photos/sport/120x120/5",
+                    awayLogo: "https://static.photos/sport/120x120/6",
+                    competition: "Bundesliga",
+                    prediction: "Home Win (70%)"
+                },
+                {
+                    id: 4,
+                    homeTeam: "PSG",
+                    awayTeam: "Marseille",
+                    date: "Tomorrow, 21:00",
+                    homeLogo: "https://static.photos/sport/120x120/7",
+                    awayLogo: "https://static.photos/sport/120x120/8",
+                    competition: "Ligue 1",
+                    prediction: "Home Win (65%)"
+                },
+                {
+                    id: 5,
+                    homeTeam: "Juventus",
+                    awayTeam: "Inter Milan",
+                    date: "Sun, 20:45",
+                    homeLogo: "https://static.photos/sport/120x120/9",
+                    awayLogo: "https://static.photos/sport/120x120/10",
+                    competition: "Serie A",
+                    prediction: "Draw (40%)"
+                }
+            ];
+            
+            // Render live matches
+            liveMatches.forEach(match => {
+                liveContainer.innerHTML += `
+                    <div class="live-card rounded-xl p-6 border border-white border-opacity-20">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-sm bg-blue-900 bg-opacity-50 px-2 py-1 rounded">${match.competition}</span>
+                            <span class="flex items-center bg-red-600 px-2 py-1 rounded-full text-xs">
+                                <i data-feather="circle" class="w-2 h-2 mr-1"></i>
+                                LIVE ${match.minute}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <img src="${match.homeLogo}" alt="${match.homeTeam}" class="w-10 h-10 mr-3">
+                                <span>${match.homeTeam}</span>
+                            </div>
+                            <div class="text-xl font-bold mx-4">${match.score}</div>
+                            <div class="flex items-center">
+                                <img src="${match.awayLogo}" alt="${match.awayTeam}" class="w-10 h-10 mr-3">
+                                <span>${match.awayTeam}</span>
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t border-white border-opacity-20">
+                            <p class="text-sm flex items-center">
+                                <i data-feather="zap" class="w-4 h-4 mr-2 text-yellow-300"></i>
+                                AI Prediction: <span class="font-bold ml-1">${match.prediction}</span>
+                            </p>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Render upcoming matches
+            upcomingMatches.forEach(match => {
+                upcomingContainer.innerHTML += `
+                    <div class="live-card rounded-xl p-6 border border-white border-opacity-20">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-sm bg-blue-900 bg-opacity-50 px-2 py-1 rounded">${match.competition}</span>
+                            <span class="text-xs">${match.date}</span>
+                        </div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <img src="${match.homeLogo}" alt="${match.homeTeam}" class="w-8 h-8 mr-2">
+                                <span>${match.homeTeam}</span>
+                            </div>
+                            <span class="text-gray-300 mx-2">vs</span>
+                            <div class="flex items-center">
+                                <img src="${match.awayLogo}" alt="${match.awayTeam}" class="w-8 h-8 mr-2">
+                                <span>${match.awayTeam}</span>
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t border-white border-opacity-20">
+                            <p class="text-sm flex items-center">
+                                <i data-feather="bar-chart-2" class="w-4 h-4 mr-2 text-purple-300"></i>
+                                Prediction: <span class="font-bold ml-1">${match.prediction}</span>
+                            </p>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Refresh icons after dynamic content
+            feather.replace();
+        }
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', fetchLiveMatches);
+    </script>
+</body>
+</html>

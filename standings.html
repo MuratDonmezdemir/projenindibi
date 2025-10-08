@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>League Standings - FutbolOracle ⚽🔮</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #4F46E5 0%, #1E40AF 100%);
+        }
+        .glow {
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.5);
+        }
+        .standing-row:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg text-white">
+    <div id="vanta-bg" class="fixed inset-0 z-0"></div>
+    <div class="relative z-10 container mx-auto px-4 py-12">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <div class="flex justify-center mb-4">
+                <div class="bg-white bg-opacity-20 p-4 rounded-full glow">
+                    <i data-feather="list" class="w-12 h-12"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-3">League Standings <span class="text-yellow-300">⚽📊</span></h1>
+            <p class="text-xl text-gray-200 max-w-2xl mx-auto">
+                Live and updated league tables from top European competitions
+            </p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-6xl mx-auto">
+            <!-- League Selector -->
+            <div class="flex justify-center mb-8">
+                <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-full p-1 border border-white border-opacity-20">
+                    <button class="px-4 py-2 rounded-full bg-purple-600 text-white">Premier League</button>
+                    <button class="px-4 py-2 rounded-full text-white hover:bg-white hover:bg-opacity-10">La Liga</button>
+                    <button class="px-4 py-2 rounded-full text-white hover:bg-white hover:bg-opacity-10">Bundesliga</button>
+                    <button class="px-4 py-2 rounded-full text-white hover:bg-white hover:bg-opacity-10">Serie A</button>
+                    <button class="px-4 py-2 rounded-full text-white hover:bg-white hover:bg-opacity-10">Ligue 1</button>
+                </div>
+            </div>
+
+            <!-- Standings Table -->
+            <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 mb-12 border border-white border-opacity-20 overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-white border-opacity-20 text-left">
+                            <th class="pb-3 pl-2">#</th>
+                            <th class="pb-3">Team</th>
+                            <th class="pb-3 text-center">P</th>
+                            <th class="pb-3 text-center">W</th>
+                            <th class="pb-3 text-center">D</th>
+                            <th class="pb-3 text-center">L</th>
+                            <th class="pb-3 text-center">GF</th>
+                            <th class="pb-3 text-center">GA</th>
+                            <th class="pb-3 text-center">GD</th>
+                            <th class="pb-3 text-center">Pts</th>
+                            <th class="pb-3 text-center">Form</th>
+                        </tr>
+                    </thead>
+                    <tbody id="standings-data">
+                        <!-- Data will be inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Last Updated -->
+            <div class="text-center text-gray-300 text-sm mb-8">
+                Last updated: <span id="last-updated">Loading...</span>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="mt-16 text-center text-gray-300 text-sm">
+            <div class="mb-4">
+                <a href="/index.html" class="inline-block bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Home
+                </a>
+                <a href="/advanced-predictor.html" class="inline-block bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Advanced Predictor
+                </a>
+                <a href="/analytics.html" class="inline-block bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Analytics
+                </a>
+            </div>
+            <p>© 2023 FutbolOracle ⚽🔮 - AI Football Prediction System</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize Vanta.js background
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x5d4eff,
+            backgroundColor: 0x1e1b4b
+        });
+
+        // Initialize Feather Icons
+        feather.replace();
+
+        // Mock data for standings (replace with API call)
+        const standingsData = [
+            { position: 1, team: "Manchester City", played: 10, won: 8, drawn: 2, lost: 0, goalsFor: 28, goalsAgainst: 8, form: "WWWDW" },
+            { position: 2, team: "Liverpool", played: 10, won: 7, drawn: 2, lost: 1, goalsFor: 24, goalsAgainst: 10, form: "WWWWL" },
+            { position: 3, team: "Arsenal", played: 10, won: 7, drawn: 1, lost: 2, goalsFor: 20, goalsAgainst: 12, form: "WWLDW" },
+            { position: 4, team: "Tottenham", played: 10, won: 6, drawn: 3, lost: 1, goalsFor: 22, goalsAgainst: 14, form: "DWWDW" },
+            { position: 5, team: "Chelsea", played: 10, won: 5, drawn: 3, lost: 2, goalsFor: 18, goalsAgainst: 11, form: "WLWDD" },
+            { position: 6, team: "Manchester Utd", played: 10, won: 5, drawn: 2, lost: 3, goalsFor: 15, goalsAgainst: 13, form: "WLWLW" },
+            { position: 7, team: "Newcastle", played: 10, won: 5, drawn: 1, lost: 4, goalsFor: 19, goalsAgainst: 14, form: "LLWWW" },
+            { position: 8, team: "Aston Villa", played: 10, won: 5, drawn: 1, lost: 4, goalsFor: 18, goalsAgainst: 16, form: "LWWLW" },
+            { position: 9, team: "Brighton", played: 10, won: 4, drawn: 3, lost: 3, goalsFor: 17, goalsAgainst: 15, form: "DWLLW" },
+            { position: 10, team: "West Ham", played: 10, won: 4, drawn: 2, lost: 4, goalsFor: 14, goalsAgainst: 16, form: "WLWLD" }
+        ];
+
+        // Function to render standings
+        function renderStandings(data) {
+            const container = document.getElementById('standings-data');
+            container.innerHTML = '';
+            
+            data.forEach(team => {
+                const row = document.createElement('tr');
+                row.className = 'standing-row border-b border-white border-opacity-10 hover:bg-white hover:bg-opacity-5 transition';
+                
+                // Position cell with different colors for top positions
+                let positionClass = '';
+                if (team.position <= 4) positionClass = 'bg-blue-900 bg-opacity-50';
+                else if (team.position === 5) positionClass = 'bg-purple-900 bg-opacity-50';
+                else if (team.position >= 18) positionClass = 'bg-red-900 bg-opacity-50';
+                
+                row.innerHTML = `
+                    <td class="py-3 pl-2 ${positionClass} rounded-l-md">${team.position}</td>
+                    <td class="py-3 font-medium">${team.team}</td>
+                    <td class="py-3 text-center">${team.played}</td>
+                    <td class="py-3 text-center">${team.won}</td>
+                    <td class="py-3 text-center">${team.drawn}</td>
+                    <td class="py-3 text-center">${team.lost}</td>
+                    <td class="py-3 text-center">${team.goalsFor}</td>
+                    <td class="py-3 text-center">${team.goalsAgainst}</td>
+                    <td class="py-3 text-center">${team.goalsFor - team.goalsAgainst}</td>
+                    <td class="py-3 text-center font-bold">${team.won * 3 + team.drawn}</td>
+                    <td class="py-3 text-center">
+                        ${team.form.split('').map(result => {
+                            if (result === 'W') return '<span class="inline-block w-5 h-5 bg-green-500 rounded-full"></span>';
+                            if (result === 'D') return '<span class="inline-block w-5 h-5 bg-yellow-500 rounded-full"></span>';
+                            return '<span class="inline-block w-5 h-5 bg-red-500 rounded-full"></span>';
+                        }).join('')}
+                    </td>
+                `;
+                container.appendChild(row);
+            });
+            
+            // Update last updated time
+            document.getElementById('last-updated').textContent = new Date().toLocaleString();
+        }
+
+        // Initial render
+        renderStandings(standingsData);
+    </script>
+</body>
+</html>

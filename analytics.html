@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Analytics - FutbolOracle ⚽🔮</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #4F46E5 0%, #1E40AF 100%);
+        }
+        .textarea-style {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .glow {
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.5);
+        }
+        .chart-container {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg text-white">
+    <div id="vanta-bg" class="fixed inset-0 z-0"></div>
+    <div class="relative z-10 container mx-auto px-4 py-12">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <div class="flex justify-center mb-4">
+                <div class="bg-white bg-opacity-20 p-4 rounded-full glow">
+                    <i data-feather="bar-chart-2" class="w-12 h-12"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-3">Advanced Analytics <span class="text-yellow-300">📊⚽</span></h1>
+            <p class="text-xl text-gray-200 max-w-2xl mx-auto">
+                Deep match analysis with first-half predictions, expected goals, and probability matrices
+            </p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-6xl mx-auto">
+            <!-- Input Section -->
+            <section class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 mb-12 border border-white border-opacity-20">
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <i data-feather="upload" class="mr-2"></i> Enter Match Data
+                </h2>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <!-- Home Team Input -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Home Team Name</label>
+                        <input type="text" id="home-team" class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" placeholder="Example: Manchester United">
+                        
+                        <label class="block text-sm font-medium mb-2 mt-4">Home Team Recent Matches</label>
+                        <textarea 
+                            id="home-matches"
+                            class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" 
+                            rows="10"
+                            placeholder="Example: 
+27.09.2025  
+FRI  
+Lorient  
+1 - 0  
+3 - 1  
+Monaco  
+M"></textarea>
+                    </div>
+                    
+                    <!-- Away Team Input -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Away Team Name</label>
+                        <input type="text" id="away-team" class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" placeholder="Example: Manchester City">
+                        
+                        <label class="block text-sm font-medium mb-2 mt-4">Away Team Recent Matches</label>
+                        <textarea 
+                            id="away-matches"
+                            class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" 
+                            rows="10"
+                            placeholder="Example: 
+27.09.2025  
+INP  
+Manchester City  
+1 - 1  
+5 - 1  
+Burnley  
+G"></textarea>
+                    </div>
+                </div>
+                
+                <!-- Head-to-Head Input -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">Head-to-Head History</label>
+                    <textarea 
+                        id="h2h-data"
+                        class="w-full px-4 py-3 rounded-lg textarea-style border border-white border-opacity-20 focus:ring-2 focus:ring-purple-300 focus:border-transparent" 
+                        rows="5"
+                        placeholder="Example: 
+| League | Date | Home | Score | Away |
+|--------|------|------|-------|------|
+| EPL | 15.03.2023 | Man Utd | 2 - 1 | Man City |"></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-center">
+                    <button id="analyze-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full flex items-center glow transform transition hover:scale-105">
+                        <i data-feather="activity" class="mr-2"></i> Run Advanced Analysis
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Results Section -->
+            <section id="results-section" class="hidden">
+                <!-- Match Predictions -->
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <!-- Outcome Probabilities -->
+                    <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="award" class="mr-2 text-purple-300"></i> Match Outcome Probabilities
+                        </h3>
+                        <div id="outcome-probs" class="space-y-3"></div>
+                        <div class="chart-container mt-4" id="outcome-chart"></div>
+                    </div>
+                    
+                    <!-- Expected Goals -->
+                    <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="target" class="mr-2 text-purple-300"></i> Expected Goals Analysis
+                        </h3>
+                        <div id="xg-stats" class="space-y-3"></div>
+                        <div class="chart-container mt-4" id="xg-chart"></div>
+                    </div>
+                </div>
+                
+                <!-- Half Predictions -->
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <!-- First Half -->
+                    <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="clock" class="mr-2 text-purple-300"></i> First Half Predictions
+                        </h3>
+                        <div id="first-half-probs" class="space-y-3"></div>
+                    </div>
+                    
+                    <!-- Second Half -->
+                    <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="clock" class="mr-2 text-purple-300"></i> Second Half Predictions
+                        </h3>
+                        <div id="second-half-probs" class="space-y-3"></div>
+                    </div>
+                </div>
+                
+                <!-- Betting & Over/Under -->
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <!-- Betting Odds -->
+                    <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="dollar-sign" class="mr-2 text-purple-300"></i> Betting Odds
+                        </h3>
+                        <div id="betting-odds" class="space-y-3"></div>
+                    </div>
+                    
+                    <!-- Over/Under -->
+                    <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 border border-white border-opacity-20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <i data-feather="trending-up" class="mr-2 text-purple-300"></i> Over/Under Analysis
+                        </h3>
+                        <div id="over-under" class="space-y-3"></div>
+                    </div>
+                </div>
+                
+                <!-- Team Analysis -->
+                <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-xl p-6 mb-8 border border-white border-opacity-20">
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <i data-feather="users" class="mr-2 text-purple-300"></i> Team Analysis
+                    </h3>
+                    <div id="team-analysis" class="space-y-3"></div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="mt-16 text-center text-gray-300 text-sm">
+            <div class="mb-4">
+                <a href="/index.html" class="inline-block bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-full mx-2 transition">
+                    Home
+                </a>
+                <a href="/advanced-predictor.html" class="inline-block bg-white bg-opacity-10 hover:bg-opacity-20 text-white px-6 py-2 rounded-full mx-2 transition">
+                    AI Predictor
+</a>
+            </div>
+            <p>© 2023 FutbolOracle ⚽🔮 - AI Football Prediction System</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize Vanta.js background
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x5d4eff,
+            backgroundColor: 0x1e1b4b
+        });
+
+        // Initialize Feather Icons
+        feather.replace();
+        
+        // Analysis function
+        document.getElementById('analyze-btn').addEventListener('click', function() {
+            const homeTeam = document.getElementById('home-team').value;
+            const awayTeam = document.getElementById('away-team').value;
+            const homeMatches = document.getElementById('home-matches').value;
+            const awayMatches = document.getElementById('away-matches').value;
+            const h2hData = document.getElementById('h2h-data').value;
+            
+            // Show loading state
+            const btn = this;
+            btn.disabled = true;
+            btn.innerHTML = '<i data-feather="loader" class="animate-spin mr-2"></i> Analyzing...';
+            feather.replace();
+            
+            // Simulate API call with timeout
+            setTimeout(() => {
+                // Mock data (replace with actual API call)
+                const homeWinProb = Math.floor(Math.random() * 40) + 40;
+                const drawProb = Math.floor(Math.random() * 30) + 20;
+                const awayWinProb = 100 - homeWinProb - drawProb;
+                
+                // Update outcomes
+                document.getElementById('outcome-probs').innerHTML = `
+                    <div class="flex justify-between">
+                        <span>${homeTeam} Win</span>
+                        <span class="font-bold text-green-300">${homeWinProb}%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Draw</span>
+                        <span class="font-bold text-yellow-300">${drawProb}%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>${awayTeam} Win</span>
+                        <span class="font-bold text-red-300">${awayWinProb}%</span>
+                    </div>
+                `;
+                
+                // Update expected goals
+                const homeXG = (Math.random() * 2 + 1).toFixed(2);
+                const awayXG = (Math.random() * 2 + 0.5).toFixed(2);
+                document.getElementById('xg-stats').innerHTML = `
+                    <div class="flex justify-between">
+                        <span>${homeTeam} Expected Goals (xG)</span>
+                        <span class="font-bold">${homeXG}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>${awayTeam} Expected Goals (xG)</span>
+                        <span class="font-bold">${awayXG}</span>
+                    </div>
+                `;
+                
+                // Update half predictions
+                document.getElementById('first-half-probs').innerHTML = `
+                    <div class="flex justify-between">
+                        <span>${homeTeam} Lead HT</span>
+                        <span class="font-bold">${Math.floor(Math.random() * 35) + 20}%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Draw HT</span>
+                        <span class="font-bold">${Math.floor(Math.random() * 50) + 30}%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>${awayTeam} Lead HT</span>
+                        <span class="font-bold">${Math.floor(Math.random() * 30) + 10}%</span>
+                    </div>
+                `;
+                
+                document.getElementById('second-half-probs').innerHTML = `
+                    <div class="flex justify-between">
+                        <span>${homeTeam} Stronger 2nd Half</span>
+                        <span class="font-bold">${Math.floor(Math.random() * 40) + 30}%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Similar Performance</span>
+                        <span class="font-bold">${Math.floor(Math.random() * 40) + 20}%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>${awayTeam} Stronger 2nd Half</span>
+                        <span class="font-bold">${Math.floor(Math.random() * 40) + 20}%</span>
+                    </div>
+                `;
+                
+                // Update betting odds
+                document.getElementById('betting-odds').innerHTML = `
+                    <div class="flex justify-between">
+                        <span>Home Win (1)</span>
+                        <span class="font-bold">${(1/(homeWinProb/100)).toFixed(2)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Draw (X)</span>
+                        <span class="font-bold">${(1/(drawProb/100)).toFixed(2)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Away Win (2)</span>
+                        <span class="font-bold">${(1/(awayWinProb/100)).toFixed(2)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Both Teams to Score</span>
+                        <span class="font-bold">${Math.floor(Math.random() * 40) + 50}%</span>
+                    </div>
+                `;
+                
+                // Update over/under
+                document.getElementById('over-under').innerHTML = `
+                    <div class="flex justify-between">
+                        <span>Over 0.5 Goals</span>
+                        <span class="font-bold">90%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Over 1.5 Goals</span>
+                        <span class="font-bold">75%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Over 2.5 Goals</span>
+                        <span class="font-bold">60%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Over 3.5 Goals</span>
+                        <span class="font-bold">35%</span>
+                    </div>
+                `;
+                
+                // Update team analysis
+                document.getElementById('team-analysis').innerHTML = `
+                    <div class="mb-4">
+                        <h4 class="font-bold text-lg mb-2">${homeTeam}</h4>
+                        <p>• Recent Form: ${['W','W','D','L','W'].slice(0, Math.floor(Math.random() * 5) + 1).join(', ')}</p>
+                        <p>• Attack Rating: ${(Math.random() * 8 + 2).toFixed(1)}/10</p>
+                        <p>• Defense Rating: ${(Math.random() * 8 + 2).toFixed(1)}/10</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-2">${awayTeam}</h4>
+                        <p>• Recent Form: ${['W','L','W','W','D'].slice(0, Math.floor(Math.random() * 5) + 1).join(', ')}</p>
+                        <p>• Attack Rating: ${(Math.random() * 8 + 2).toFixed(1)}/10</p>
+                        <p>• Defense Rating: ${(Math.random() * 8 + 2).toFixed(1)}/10</p>
+                    </div>
+                `;
+                
+                // Create charts
+                createOutcomeChart(homeWinProb, drawProb, awayWinProb);
+                createXGChart(homeXG, awayXG);
+                
+                // Show results
+                document.getElementById('results-section').classList.remove('hidden');
+                window.scrollTo({
+                    top: document.getElementById('results-section').offsetTop - 100,
+                    behavior: 'smooth'
+                });
+                
+                // Reset button
+                btn.disabled = false;
+                btn.innerHTML = '<i data-feather="activity" class="mr-2"></i> Run Advanced Analysis';
+                feather.replace();
+            }, 1500);
+        });
+        
+        function createOutcomeChart(homeWin, draw, awayWin) {
+            const data = [{
+                values: [homeWin, draw, awayWin],
+                labels: ['Home Win', 'Draw', 'Away Win'],
+                type: 'pie',
+                marker: {
+                    colors: ['#10B981', '#F59E0B', '#EF4444']
+                }
+            }];
+            
+            const layout = {
+                height: 300,
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: {
+                    color: 'white'
+                }
+            };
+            
+            Plotly.newPlot('outcome-chart', data, layout);
+        }
+        
+        function createXGChart(homeXG, awayXG) {
+            const data = [{
+                y: ['Expected Goals'],
+                x: [homeXG],
+                name: 'Home',
+                type: 'bar',
+                orientation: 'h',
+                marker: {
+                    color: '#4F46E5'
+                }
+            }, {
+                y: ['Expected Goals'],
+                x: [awayXG],
+                name: 'Away',
+                type: 'bar',
+                orientation: 'h',
+                marker: {
+                    color: '#F59E0B'
+                }
+            }];
+            
+            const layout = {
+                height: 200,
+                barmode: 'group',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: {
+                    color: 'white'
+                },
+                xaxis: {
+                    title: 'Expected Goals (xG)'
+                },
+                showlegend: true,
+                legend: {
+                    orientation: 'h',
+                    y: 1.1
+                }
+            };
+            
+            Plotly.newPlot('xg-chart', data, layout);
+        }
+    </script>
+</body>
+</html>
